@@ -8,7 +8,7 @@ Pokemon Showdown: Edición Okayu reúne un **gestor de modificaciones reversible
 
 **Licencia del código propio: [GNU AGPL v3 o posterior — copyleft fuerte](LICENSE) (`AGPL-3.0-or-later`).**
 
-**Escritorio: alpha.5 para Linux y Windows x64, compatible con Pro 1.2.0 cuando sus archivos coinciden con el adaptador de cada plataforma. Android: 0.3.4, para Android 10 o posterior. El port Android todavía no tiene paridad funcional completa con escritorio.**
+**Escritorio: alpha.5 para Linux y Windows x64, compatible con Pro 1.2.0 cuando sus archivos coinciden con el adaptador de cada plataforma. Android: 0.4.0, para Android 10 o posterior. El port Android todavía no tiene paridad funcional completa con escritorio.**
 
 No es una versión oficial de Showdown, Showdex ni Showdown+.
 
@@ -20,7 +20,7 @@ Elige el paquete de tu plataforma. Las versiones de escritorio y Android se publ
 
 | Plataforma | Versión | Descarga | Requisitos |
 | --- | --- | --- | --- |
-| Android | **0.3.4 · APK** | [Descargar APK](https://github.com/theflanproject/pokemon-showdown-okayu-update/releases/download/android-v0.3.4/Pokemon-Showdown-Okayu-Android-0.3.4.apk) · [Release, fuentes y SHA-256](https://github.com/theflanproject/pokemon-showdown-okayu-update/releases/tag/android-v0.3.4) | Android 10+ y Android System WebView actualizado. La conexión se usa para combates online. No necesita Python, una instalación de Pro ni importar un XPI por separado. |
+| Android | **0.4.0 · APK** | [Descargar APK](https://github.com/theflanproject/pokemon-showdown-okayu-update/releases/download/android-v0.4.0/Pokemon-Showdown-Okayu-Android-0.4.0.apk) · [Release, fuentes y SHA-256](https://github.com/theflanproject/pokemon-showdown-okayu-update/releases/tag/android-v0.4.0) | Android 10+ y Android System WebView actualizado. La conexión se usa para combates online. No necesita Python, una instalación de Pro ni importar un XPI por separado. |
 | Linux x86_64 | alpha.5 | [Descargar ZIP Linux](https://github.com/theflanproject/pokemon-showdown-okayu-update/releases/download/v0.1.0-alpha.5/Pokemon-Showdown-Okayu-Update-v0.1.0-alpha.5-linux.zip) | Python 3.10+, Zenity y Pro 1.2.0 original en AppImage o extraído. |
 | Windows x64 | alpha.5 | [Descargar ZIP Windows](https://github.com/theflanproject/pokemon-showdown-okayu-update/releases/download/v0.1.0-alpha.5/Pokemon-Showdown-Okayu-Update-v0.1.0-alpha.5-windows.zip) | [Python 3.10+ con el lanzador `py`](https://www.python.org/downloads/windows/) y ZIP oficial de Pro 1.2.0 Windows x64. |
 
@@ -38,13 +38,16 @@ Android incluye los componentes empaquetados en su APK. La release adjunta las f
 <!-- okayu:desktop-news:end -->
 
 <!-- okayu:android-news:start -->
-### Novedades de Android 0.3.4
+### Novedades de Android 0.4.0
 
-- Moemon Unleashed incorpora 19 diseños para 16 formas. Llegan Ferroverdor, Ferromole, Ferrotesta y las formas Alola, Cosplay y Gigamax de Pikachu.
-- Se añaden Mega-Garchomp Z, Zacian Espada Suprema, Tatsugiri Lánguido y Recto, las tres Megaevoluciones de Tatsugiri, Gimmighoul forma Andante y las formas Gigamax de Urshifu Estilo Brusco y Estilo Fluido.
-- El catálogo conserva los 32 diseños anteriores y suma 51 diseños en total. Cada uno incluye frente y dorso en normal y variocolor. Ambos Urshifu base siguen usando el arte de Moemon Original. Beta cubre los huecos después de consultar Original y Unleashed.
+- Unleashed pasa de 51 a 98 diseños. Cada diseño trae frente y dorso en normal y variocolor.
+- Se amplían las Megaevoluciones de Raichu X e Y, Floette, Heatran, Staraptor, Greninja, Meganium, Delphox, Skarmory, Baxcalibur, Excadrill, Pyroar, Hawlucha, Clefable, Malamar, Drampa y Victreebel.
+- Se incorporan variantes de Tauros de Kanto y de las tres razas de Paldea, dos diseños de Necrozma Melena Crepuscular y dos de Alas del Alba, y dos por cada forma teracristalizada de Ogerpon.
+- Ajustes permite seguir el idioma del juego o elegir español, inglés o japonés para la interfaz de Okayu. El ajuste se conserva al cerrar la app.
+- Al aplicar o retirar Dinamax o Gigamax, el renderizador mantiene el punto de apoyo de los combatientes. Los aliados se dibujan delante de los rivales. En Moemon y Emerald Expansion, cuando se superponen siluetas, solo se atenúa la intersección y el contorno oculto toma el acento del tema.
+- Zacian, Zamazenta y Eternatus muestran un botón de Dinamax tachado cuando el reglamento habilita la mecánica. El aviso explica el bloqueo en el idioma elegido y la selección del aliado en dobles funciona como siempre.
 
-[Notas completas de esta versión](https://github.com/theflanproject/pokemon-showdown-okayu-update/releases/tag/android-v0.3.4).
+[Notas completas de esta versión](https://github.com/theflanproject/pokemon-showdown-okayu-update/releases/tag/android-v0.4.0).
 <!-- okayu:android-news:end -->
 
 ## Inicio rápido (Android)
@@ -86,7 +89,7 @@ El port utiliza Kotlin, AndroidX WebKit y un único WebView. Reutiliza el client
 
 **No incluye Glass ni streamer. No es todavía una versión con paridad completa con Showdown Pro.** Siguen pendientes la matriz funcional completa, pruebas de cuenta/matchmaking real, reconexión y terminación de proceso, flujos completos de complementos, actualizador propio y pruebas térmicas prolongadas. Las funciones web heredadas no se consideran verificadas solo por estar presentes.
 
-Consulta [compilación y procedencia](https://github.com/theflanproject/pokemon-showdown-okayu-update/blob/android-v0.3.4/android/README.md), [validaciones y pendientes](android/VALIDATION.md) y el [plan de interfaz](android/spec/UI-plan.md). Los recursos generados y las claves privadas no se guardan en Git. El APK de prueba incluye el [aviso de fans y créditos](android/FAN_PROJECT_NOTICE.md). Para feedback, utiliza **Issues → Android beta issue** e indica versión, modelo, Android/WebView, tema y pasos, ocultando datos personales.
+Consulta [compilación y procedencia](https://github.com/theflanproject/pokemon-showdown-okayu-update/blob/android-v0.4.0/android/README.md), [validaciones y pendientes](android/VALIDATION.md) y el [plan de interfaz](android/spec/UI-plan.md). Los recursos generados y las claves privadas no se guardan en Git. El APK de prueba incluye el [aviso de fans y créditos](android/FAN_PROJECT_NOTICE.md). Para feedback, utiliza **Issues → Android beta issue** e indica versión, modelo, Android/WebView, tema y pasos, ocultando datos personales.
 
 ## Módulos del gestor (Linux y Windows)
 
