@@ -34,6 +34,7 @@ interface AppWindow extends Window {
     form(name: string): string;
     crySource(path: string): Promise<string | undefined>;
   };
+  okayuI18n?: {phrase(en: string, es: string): string; t(id: string): string};
   okayuMoemon?: {
     staticSprite<T>(original: T, width: number, height: number, gmax: boolean, pokemon: unknown, options: unknown):
       T & {w: number; h: number; y: number; pixelated: boolean; okayuStatic: boolean; okayuStaticEnlarged: boolean};
@@ -43,11 +44,11 @@ interface AppWindow extends Window {
   okayuBridge?: {request(method: string, value: unknown): Promise<unknown>};
   okayuChooseTeamRules?: (name: string, format: string, trigger: HTMLElement, apply: (rule: Ruleset<CatalogGame>) => void) => void;
   okayuTeamValidation?: (packed: string, name: string, format: string, trigger: HTMLElement, approved: (rule: Ruleset<CatalogGame>) => void) => void;
-  okayuOffline?: {open(): void; active(id: string): boolean; plusAsset(url:string): boolean; ballTeam(id: string, side: string): BallMember[] | undefined};
+  okayuOffline?: {open(): void; active(id: string): boolean; dynamaxSandbox(id: string): boolean; plusAsset(url:string): boolean; ballTeam(id: string, side: string): BallMember[] | undefined};
 }
 
 const app = window as AppWindow;
-const t = (en: string, es: string) => app.Dex?.text.getLanguage() === 'es' ? es : en;
+const t = (en: string, es: string) => app.okayuI18n?.phrase(en, es) ?? (app.Dex?.text.getLanguage() === 'es' ? es : en);
 const icons = {custom: 'team', random: 'moves', trainers: 'flag', tower: 'trophy'} as const;
 const headings = () => ({
   custom: t('Custom battle', 'Combate personalizado'), random: t('Random battle', 'Combate aleatorio'),
@@ -288,7 +289,7 @@ function setup(ps: Showdown) {
       for (const [value, title] of [
         ['all', t('All battle types', 'Todas las modalidades')],
         ['singles', gameName('singles')], ['doubles', gameName('doubles')],
-        ['triples', 'Triples'], ['multi', t('Multi Battle', 'Combate múltiple')],
+        ['triples', t('Triples', 'Triples')], ['multi', t('Multi Battle', 'Combate múltiple')],
         ['freeforall', t('Free-for-all', 'Todos contra todos')],
       ]) mode.add(new Option(title, value));
       mode.value = game;
@@ -738,6 +739,11 @@ function setup(ps: Showdown) {
     sync();
   });
   document.body.append(dialog, resultsButton);
+  addEventListener('okayu:locale',()=>{
+    resultsButton.textContent = t('Results', 'Resultados');
+    if (dialog.open && screen === 'home') menu();
+    if (dialog.open && screen === 'result') showResult();
+  });
   ps.subscribe(sync);
   const watcher = new MutationObserver(sync);
   watcher.observe(document.getElementById('ps-frame') || document.body, {childList: true, subtree: true});
@@ -896,7 +902,10 @@ function setup(ps: Showdown) {
   }
   app.okayuGamepad?.configure(store.controls.swap);
   void app.okayuBridge?.request('controller.config', store.controls).catch(() => {});
-  app.okayuOffline = {open, ballTeam: (id, side) => id === transport.id ? ballTeams[side] : undefined, active: id => id === transport.id, plusAsset: url => !localFocused() || canDownloadSprites || plusActions.has(url)};
+  app.okayuOffline = {open, ballTeam: (id, side) => id === transport.id ? ballTeams[side] : undefined, active: id => id === transport.id,
+    dynamaxSandbox: id => id === transport.id && selected?.ruleset === freeRuleset &&
+      selected.mode !== 'trainers' && selected.mode !== 'tower',
+    plusAsset: url => !localFocused() || canDownloadSprites || plusActions.has(url)};
 }
 
 function placeholder(name: string, type = 'Normal', sheet?: HTMLImageElement, icon = 0) {

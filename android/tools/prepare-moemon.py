@@ -172,7 +172,12 @@ PRIMARY_COSMETICS = {
 SUPPLEMENT_COSMETICS = {(150, "shadow"), (249, "shadow"), (493, "unknown")}
 # The Porygon-Z sheet has wider backs to fit the floating lettering.
 PORYGON_Z_COLUMNS = (0, 64, 128, 201, 274)
+# SHA-256 of the four processed frames of 0658-1[Rocket].png.
+# This artwork is reserved for Greninja-Mega in Unleashed.
+GRENINJA_ROCKET = "66416187b10685f0d4c89f3b84a13d090103bce29dc6f94d2e20f3d7d19b934b"
 SUPPLEMENT_SECTIONS = {"1 - MAIN": "MAIN", "2- ADDITIONAL": "ADDITIONAL"}
+# Only these two approved ADDITIONAL sheets are artwork for the Origin forms.
+ORIGIN_SHEETS = {"Alts/0483A_Primal.png", "Alts/0484-A_Primal.png"}
 
 
 @lru_cache(maxsize=16384)
@@ -284,7 +289,10 @@ def add_supplement(source, index, entries):
             if "masc" in path.name.lower() or (number != 902 and tag in {"male", "malem", "whitem"}):
                 counts["masc_skipped"] += 1
                 continue
-            form = supplement_form(number, suffix, path.parent.name, index) if number else None
+            if label == "ADDITIONAL" and relative in ORIGIN_SHEETS:
+                form = index.get(number, {}).get("origin")
+            else:
+                form = supplement_form(number, suffix, path.parent.name, index) if number else None
             if not form:
                 counts["unmapped"] += 1
                 audit["skipped"].append({"source": label, "file": relative, "reason": "unmapped species or form"})
@@ -511,6 +519,12 @@ def build(source, output, dex, cleaned, missing, supplement):
     added, audit = add_supplement(supplement, index, entries) if supplement else ({}, {})
     assign_meowstic_designs(entries)
     assign_oinkologne_designs(entries)
+    if "greninja" in entries:
+        entries["greninja"] = [
+            design for design in entries["greninja"] if design["sha256"] != GRENINJA_ROCKET
+        ]
+        if not entries["greninja"]:
+            del entries["greninja"]
     entries = dict(sorted(entries.items()))
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"schema": "okayu-moemon-1", "species": entries}, separators=(",", ":")))

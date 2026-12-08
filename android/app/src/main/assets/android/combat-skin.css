@@ -133,21 +133,29 @@ html.okayu-battle[data-okayu-menu="moves"] body .ps-room.okayu-active-battle .ba
  padding:0!important;border:0!important;background:transparent!important;
  font-size:0!important;color:transparent!important;cursor:pointer;
 }
-html.okayu-battle .megaevo-box label[data-okayu-mechanic] > input {
+html.okayu-battle .megaevo-box label[data-okayu-mechanic] > :is(input,button[data-okayu-dynamax-explain]) {
  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;
 }
-html.okayu-battle .megaevo-box label[data-okayu-mechanic] > :not(input,.okayu-pad-glyph) {display:none!important}
+html.okayu-battle .megaevo-box label[data-okayu-mechanic] > :not(input,.okayu-pad-glyph,button[data-okayu-dynamax-explain]) {display:none!important}
 html.okayu-battle .megaevo-box label[data-okayu-mechanic]::before {
  content:"";position:absolute;inset:0;pointer-events:none;
  background:var(--okayu-mechanic-icon) center top / 100% 200% no-repeat;
  image-rendering:pixelated;
 }
 html.okayu-battle .megaevo-box label[data-okayu-mechanic]:has(input:checked)::before {background-position:center bottom}
-html.okayu-battle .megaevo-box label[data-okayu-mechanic]:has(input:focus-visible)::before {
+html.okayu-battle .megaevo-box label[data-okayu-mechanic]:has(:focus-visible)::before {
  outline:2px solid #fff;outline-offset:2px;border-radius:9px;
 }
 .megaevo-box label:is([data-okayu-mechanic=mega],[data-okayu-mechanic=megax],[data-okayu-mechanic=megay]) {--okayu-mechanic-icon:url(/okayu/mechanic-icons/mega.png)}
 .megaevo-box label[data-okayu-mechanic=max] {--okayu-mechanic-icon:url(/okayu/mechanic-icons/max.png)}
+html.okayu-battle .megaevo-box label[data-okayu-dynamax-info]::before {filter:brightness(.58)}
+html.okayu-battle .megaevo-box label[data-okayu-dynamax-info]::after {
+ content:"";position:absolute;inset:12%;pointer-events:none;
+ background:
+  linear-gradient(45deg,transparent 44%,#ff4242 44% 56%,transparent 56%),
+  linear-gradient(-45deg,transparent 44%,#ff4242 44% 56%,transparent 56%);
+ filter:drop-shadow(0 1px 1px #170509);
+}
 .megaevo-box label[data-okayu-mechanic=z] {--okayu-mechanic-icon:url(/okayu/mechanic-icons/zmove.png)}
 .megaevo-box label[data-okayu-mechanic=tera] {--okayu-mechanic-icon:url(/okayu/mechanic-icons/terastal.png)}
 .megaevo-box label[data-okayu-mega-variant]:not([data-okayu-mega-variant=""])::after {

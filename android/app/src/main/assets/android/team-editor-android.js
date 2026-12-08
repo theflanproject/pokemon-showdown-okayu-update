@@ -20,13 +20,9 @@
   const roster = Array(6).fill(null);
   const slots = [];
   const dex = editor.dex;
-  const language=Dex.text.getLanguage();
+  const language=window.okayuI18n.language();
   const spanish=language==='es';
-  function tr(english,es=english) {
-   if(spanish)return es;
-   const bracketed=TL('['+english+']');
-   return bracketed===english?TL(english):bracketed;
-  }
+  const tr=(english,es=english)=>window.okayuI18n.phrase(english,es);
   const elementName=type=>{
    const canonical=originalType[type]||type;
    return spanish?(typeLabels[canonical]||type):(Dex.text.get({effectType:'Type',name:canonical},language).name||canonical);
@@ -39,7 +35,7 @@
    const table={species:'species',item:'items',ability:'abilities',move:'moves'}[kind];
    if(!table)return value;
    const data=dex[table].get(value);
-   return data.exists?(dex.text.get(data).name||value):value;
+   return data.exists?(dex.text.get(data,language).name||value):value;
   }
   const emptyMove = {name:tr('No move','Sin movimiento'),detail:'— · —',description:tr('Choose a move for this slot.','Elige un movimiento para este espacio.'),value:''};
   let lastPacked = team.packedTeam;
@@ -314,7 +310,7 @@
   };
   const ui=window.mountOkayuTeam(root,adapter);
   document.body.append(host);
-  active={room,host,ui,editor,changed:()=>team.format!==format||team.packedTeam!==lastPacked||Dex.text.getLanguage()!==language};
+  active={room,host,ui,editor,changed:()=>team.format!==format||team.packedTeam!==lastPacked||window.okayuI18n.language()!==language};
   if(nextTextRoom===room.id){nextTextRoom=null;ui.openTeamText();}
  }
  function detach() {
@@ -350,12 +346,11 @@
   }
   if(!classic)return;
   classicActions=document.createElement('li');
-  const spanish=Dex.text.getLanguage()==='es';
   for(const [method,en,es] of [['chooseRules','Ruleset','Reglamento'],['validate','Validate team','Validar equipo']]){
    const control=document.createElement('button');
    control.type='button';
    control.className='button';
-   control.textContent=spanish?es:en;
+   control.textContent=window.okayuI18n.phrase(en,es);
    control.onclick=()=>window.okayuTeamManager?.[method](team,control);
    classicActions.append(control);
   }
@@ -363,7 +358,7 @@
   sprites.type='button';
   sprites.className='button';
   sprites.dataset.okayuTeamSprites='';
-  sprites.textContent=spanish?'Sprites predilectos':'Favorite sprites';
+  sprites.textContent=window.okayuI18n.t('Favorite sprites');
   sprites.hidden=!editor.sets.length||!window.okayuMoemon?.canChooseTeam();
   sprites.onclick=()=>window.okayuMoemon?.openTeam(editor.sets,sprites);
   classicActions.append(sprites);
@@ -374,6 +369,7 @@
   surface:()=>active?.host.shadowRoot,back(){if(!active)return false;active.ui.back();return true;}};
  function start() {
   PS.subscribe(schedule);
+  addEventListener('okayu:locale',schedule);
   window.addEventListener('okayu:sprite-styles',()=>{
    if(active)active.ui.refreshSprites();
    else if(classicActions?.isConnected){

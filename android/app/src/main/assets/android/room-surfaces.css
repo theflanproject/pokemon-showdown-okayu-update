@@ -305,3 +305,17 @@ html body .ps-popup[data-okayu-validation-result] > form.pad > p:first-child {
  border-radius:12px;background:white;font-size:clamp(14px,3.2dvh,20px);line-height:1.45;
 }
 html body .ps-popup[data-okayu-validation-result] > form.pad .buttonbar {display:none}
+
+.ps-popup > [data-okayu-interface-language] {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:space-between;
+ gap:.5rem 1rem;
+ margin:.75rem;
+}
+[data-okayu-interface-language] > select {max-width:100%}
+html[lang="ja"] :is(.okayu-room-title,.okayu-option-row,.okayu-home-control,.offline-title) {
+ overflow-wrap:anywhere;
+ word-break:normal;
+}

@@ -6,6 +6,7 @@
  const icon=(name)=>window.okayuMenuIcon(name);
  let current,layer,replay,toggle,openSides=new Set(),hidden=false,showing=false,finished=false;
  const snapshots=new Map();
+ addEventListener('okayu:locale',()=>{snapshots.clear();if(current){syncInspect();syncReplay();}});
  const focused=()=>window.PS?.room===current||window.PS?.panel===current||window.PS?.leftPanel===current;
 
  function action(label,glyph,fn) {
@@ -89,7 +90,7 @@
  function showSide(key) {
   const side=sideFor(key);if(!side)return;
   const pokemon=side.active.map((member,index)=>[member,serverInfo(side,index)]).filter(([member])=>member);
-  const snapshot=JSON.stringify([side.name,pokemon.map(([p,s])=>[
+  const snapshot=JSON.stringify([window.okayuI18n.language(),side.name,pokemon.map(([p,s])=>[
    p.name,p.speciesForme,p.level,p.hp,p.maxhp,p.status,p.getTypes(s),p.boosts,p.ability,p.item,p.moveTrack,s?.hp,s?.item,s?.ability,s?.baseAbility,s?.moves
   ])]);
   if(snapshots.get(key)===snapshot)return;

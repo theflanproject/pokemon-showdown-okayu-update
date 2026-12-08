@@ -221,3 +221,11 @@ html.okayu-battle[data-okayu-leads] .switchmenu button[data-okayu-lead]::after {
  content:attr(data-okayu-lead);position:absolute;inset-inline-end:.65em;top:50%;transform:translateY(-50%);
  background:var(--okayu-theme-banner,#775086);color:white;border-radius:999px;padding:.2em .55em
 }
+
+.okayu-occlusion-edge {
+ background:var(--okayu-theme-accent);
+ mask-size:100% 100%;
+}
+.okayu-active-battle img[data-okayu-occluded] {
+ mask-size:100% 100%;
+}

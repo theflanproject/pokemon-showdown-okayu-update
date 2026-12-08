@@ -27,13 +27,14 @@
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
    const cover=document.getElementById('okayu-startup');
    if(!cover||reveal())return;
+   const locale=window.okayuI18n;
    const spanish=(window.Dex?.text?.getLanguage()||navigator.language).startsWith('es');
    cover.dataset.failed='';
    const message=cover.querySelector('[role="status"]');
-   message.textContent=spanish?'No se pudo abrir Pokemon Okayu.':'Could not open Pokemon Okayu.';
+   message.textContent=locale?.t('Could not open Pokemon Okayu.') || (spanish?'No se pudo abrir Pokemon Okayu.':'Could not open Pokemon Okayu.');
    const retry=cover.querySelector('button');
    retry.hidden=false;
-   retry.textContent=spanish?'Reintentar':'Retry';
+   retry.textContent=locale?.t('Retry') || (spanish?'Reintentar':'Retry');
    retry.onclick=()=>location.reload();
   }));
  },{once:true});

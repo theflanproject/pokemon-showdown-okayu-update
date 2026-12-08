@@ -56,7 +56,7 @@ internal class SummaryImageExport(
   fun finish(uri: Uri?) {
    busy = false
    if (activity.isDestroyed) return
-   if (uri != null) Toast.makeText(activity, "Imagen guardada correctamente", Toast.LENGTH_SHORT).show()
+   if (uri != null) Toast.makeText(activity, OkayuLanguage.text(activity, R.string.ui_image_saved), Toast.LENGTH_SHORT).show()
    complete(uri)
   }
   val timeout = Runnable {

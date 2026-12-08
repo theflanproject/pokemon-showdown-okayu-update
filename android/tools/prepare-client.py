@@ -63,7 +63,7 @@ with zipfile.ZipFile(root/'android/moemon/emerald-sprites.zip') as archive:
 html=html.replace('</head>','<script src="/okayu/emerald/index.js"></script></head>')
 html=html.replace('</body>','<script type="module" src="/okayu/offline/client.js"></script></body>')
 
-for name in ['layout.js','battle-layout.js','battle-layout.css','combat-skin.css','ui-surfaces.css','backgrounds.js','move-effectiveness.js','battle-presentation.js','themes.js','narration.js','themes.js','options.js','move-info.js','team-panel.js','teambuilder.js','teambuilder.css','team-editor-android.js','team-manager.js','team-manager.css','home-dashboard.js','home-dashboard.css','room-surfaces.js','room-surfaces.css','menu-controls.css','battle-windows.css','gamepad.js','gamepad.css','battle-extras.js','battle-extras.css']:
+for name in ['layout.js','battle-layout.js','battle-layout.css','combat-skin.css','ui-surfaces.css','backgrounds.js','move-effectiveness.js','battle-presentation.js','battle-occlusion.js','themes.js','narration.js','themes.js','options.js','move-info.js','team-panel.js','teambuilder.js','teambuilder.css','team-editor-android.js','team-manager.js','team-manager.css','home-dashboard.js','home-dashboard.css','room-surfaces.js','room-surfaces.css','menu-controls.css','battle-windows.css','gamepad.js','gamepad.css','battle-extras.js','battle-extras.css']:
  shutil.copy2(root/'android/app/src/main/assets/android'/name,extras/name)
 shutil.copy2(root/'android/app/src/main/res/drawable/okayu_icon.png',extras/'okayu-icon.png')
 shutil.copytree(root/'android/app/src/main/assets/android/type-icons',extras/'type-icons')
@@ -91,7 +91,7 @@ for module in ['battle-messages','showdown-plus']:
    else:shutil.copy2(f,dest)
 # Only visible modules are loaded; no Electron scripts/Glass/streamer.
 html=html.replace('</head>','<link rel="stylesheet" href="/okayu/battle-messages.css"><link rel="stylesheet" href="/okayu/battle-layout.css"></head>')
-html=html.replace('</body>',''.join('<script defer src="/okayu/'+f+'"></script>' for f in ['bridge.js','layout.js','battle-messages.js','narration.js','themes.js','options.js','move-info.js','team-panel.js','battle-presentation.js','backgrounds.js','move-effectiveness.js','teambuilder.js','team-editor-view.js','team-editor-android.js','team-manager.js','home-dashboard.js','room-surfaces.js','battle-extras.js','ball-effects.js','activation-effects.js','moemon.js','moemon-entry-data.js','moemon-entry.js','battle-layout.js','gamepad.js'])+'</body>')
+html=html.replace('</body>',''.join('<script defer src="/okayu/'+f+'"></script>' for f in ['bridge.js','layout.js','battle-messages.js','narration.js','themes.js','options.js','move-info.js','team-panel.js','battle-presentation.js','battle-occlusion.js','backgrounds.js','move-effectiveness.js','teambuilder.js','team-editor-view.js','team-editor-android.js','team-manager.js','home-dashboard.js','room-surfaces.js','battle-extras.js','ball-effects.js','activation-effects.js','moemon.js','moemon-entry-data.js','moemon-entry.js','battle-layout.js','gamepad.js'])+'</body>')
 # Pure browser bridge/theme adapters remain upstream implementations.
 for filename,source in [('client-bridge.js',a.pro/'app/client-bridge.js'),('client-theme.js',root/'modules/theme-okayu/files/app/client-theme.js')]:
  shutil.copy2(source,extras/filename)
@@ -106,7 +106,14 @@ css=subprocess.check_output(['node','-e',"const p=require(process.argv[1]);proce
 html=html.replace('</head>','<link rel="stylesheet" href="/okayu/theme.css"><link rel="stylesheet" href="/okayu/combat-skin.css"><link rel="stylesheet" href="/okayu/ui-surfaces.css"><link rel="stylesheet" href="/okayu/teambuilder.css"><link rel="stylesheet" href="/okayu/home-dashboard.css"><link rel="stylesheet" href="/okayu/room-surfaces.css"><link rel="stylesheet" href="/okayu/menu-controls.css"><link rel="stylesheet" href="/okayu/battle-windows.css"><link rel="stylesheet" href="/okayu/gamepad.css"></head>')
 seed="<script>if(location.hash==='#hellodex')history.replaceState(null,'',location.pathname+location.search);try{let p=JSON.parse(localStorage.getItem('showdown_prefs')||'{}');if(!p.okayuDefaultThemeVersion){p.theme='okayu';p.okayuDefaultThemeVersion=1;localStorage.setItem('showdown_prefs',JSON.stringify(p));}}catch{}document.documentElement.classList.add('showdown-pro','showdown-okayu','dark','showdown-new-client');</script>"
 startup_assets=root/'android/app/src/main/assets/android'
-startup_head='<style>'+ (startup_assets/'startup.css').read_text()+'</style><script>'+ (startup_assets/'startup.js').read_text()+'</script>'
+for name in ('i18n-messages.js','i18n.js'):
+ shutil.copy2(startup_assets/name,extras/name)
+locale_data=''.join('<script defer src="/data/text/'+lang+'.js"></script>' for lang in ('es','ja'))
+html,locale_insertions=re.subn(r'<script defer src="/data/text/en[.]js[^"]*"></script>',
+ lambda match:match[0]+locale_data,html)
+if locale_insertions!=1:raise RuntimeError('English client catalog entry no longer matches')
+locale_head='<script src="/okayu/i18n-messages.js"></script><script src="/okayu/i18n.js"></script>'
+startup_head=locale_head+'<style>'+ (startup_assets/'startup.css').read_text()+'</style><script>'+ (startup_assets/'startup.js').read_text()+'</script>'
 html=html.replace('<html>', '<html data-okayu-startup>',1).replace('<head>', '<head>'+startup_head,1)
 startup_body='''<div id="okayu-startup">
  <img src="/okayu/okayu-icon.png" alt="Pokemon Okayu" width="96" height="96">
@@ -229,7 +236,7 @@ if plus.is_dir():
  (out/'plus/offline-sprites.json').write_bytes(subprocess.check_output(['node','-e',node,str(plus)]))
 
 (out/'index.html').write_text(html)
-(out/'okayu/bridge.js').write_text('''(()=>{let serial=0;const pending=new Map();window.okayuBridge={request(method,value){return new Promise((resolve,reject)=>{const id=String(++serial),timer=setTimeout(()=>{pending.delete(id);reject(Error('Native request timed out'));},30000);pending.set(id,{resolve,reject,timer});okayuNative.postMessage(JSON.stringify({id,method,value}));});}};window.showdownProEvents={receive(){},sent(){},themeStyleReady:()=>Promise.resolve(true)};okayuNative.onmessage=e=>{const r=JSON.parse(e.data),p=pending.get(r.id);if(!p)return;clearTimeout(p.timer);pending.delete(r.id);r.error?p.reject(Error(r.error)):p.resolve(r.value);};window.open=(url)=>{const target=new URL(url,location.href);if(target.protocol==='https:')okayuBridge.request('external.open',target.href).catch(console.error);return null;};if(window.PSLoginServer)PSLoginServer.rawQuery=(act,data)=>okayuBridge.request('login.query',{...data,act});})();''')
+(out/'okayu/bridge.js').write_text('''(()=>{let serial=0;const pending=new Map();window.okayuBridge={request(method,value){return new Promise((resolve,reject)=>{const id=String(++serial),timer=setTimeout(()=>{pending.delete(id);reject(Error('Native request timed out'));},30000);pending.set(id,{resolve,reject,timer});okayuNative.postMessage(JSON.stringify({id,method,value}));});}};window.showdownProEvents={receive(){},sent(){},themeStyleReady:()=>Promise.resolve(true)};okayuNative.onmessage=e=>{const r=JSON.parse(e.data),p=pending.get(r.id);if(!p)return;clearTimeout(p.timer);pending.delete(r.id);r.error?p.reject(Error(window.okayuI18n?.t(r.error)||r.error)):p.resolve(r.value);};window.open=(url)=>{const target=new URL(url,location.href);if(target.protocol==='https:')okayuBridge.request('external.open',target.href).catch(console.error);return null;};if(window.PSLoginServer)PSLoginServer.rawQuery=(act,data)=>okayuBridge.request('login.query',{...data,act});})();''')
 # Data scripts missing from the source release are captured once and hashed.
 urls=set(re.findall(r'(?:src|href)="(/data/[^"?]+)',html));urls.update(['/data/graphics.js','/data/text/en.js'])
 def fetch(url):

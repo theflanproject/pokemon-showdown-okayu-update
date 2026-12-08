@@ -101,12 +101,17 @@ class MainActivity : Activity() {
   super.onCreate(savedInstanceState)
   if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) WebView.setWebContentsDebuggingEnabled(true)
   if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
-   setContentView(TextView(this).apply { text = "Actualiza Android System WebView para iniciar Okayu." }); return
+   setContentView(TextView(this).apply { text = OkayuLanguage.text(this@MainActivity, R.string.ui_webview_outdated) }); return
   }
   val loader = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.PathHandler { path ->
    try { WebResourceResponse(android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substringAfterLast('.')) ?: "application/octet-stream", "UTF-8", assets.open("client/" + path)) } catch (_: Exception) { WebResourceResponse("text/plain", "UTF-8", 404, "Not Found", emptyMap(), java.io.ByteArrayInputStream(byteArrayOf())) }
   }).build()
   web = WebView(this).apply { setBackgroundColor(getColor(R.color.okayu_startup)) }
+  val languageMode = OkayuLanguage.mode(this)
+  if (languageMode != null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+   WebViewCompat.addDocumentStartJavaScript(web,
+    "window.okayuNativeLanguageMode = ${JSONObject.quote(languageMode)};", setOf(origin))
+  }
   web.settings.apply {
    javaScriptEnabled = true; domStorageEnabled = true
    mediaPlaybackRequiresUserGesture = false
@@ -179,6 +184,10 @@ class MainActivity : Activity() {
    val result = JSONObject().put("id", input.optString("id"))
    val prefs = getSharedPreferences("okayu", MODE_PRIVATE)
    when (input.optString("method")) {
+    "ui.language" -> {
+     val value = input.optJSONObject("value")
+     result.put("value", value != null && OkayuLanguage.update(this, value.optString("mode"), value.optString("language")))
+    }
     "ui.surface" -> {
      if (startup) {
       startup = false
@@ -312,7 +321,7 @@ class MainActivity : Activity() {
     }
     "share" -> {
      val text = input.optString("value").take(32768)
-     startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Compartir"))
+     startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), OkayuLanguage.text(this, R.string.ui_share)))
      result.put("value", true)
     }
     else -> result.put("error", "Unsupported method")

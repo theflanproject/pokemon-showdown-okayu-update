@@ -80,8 +80,8 @@
   })||[];
  }
  function selection(id,frame){
-  const originals=applicable(pack,id,frame);
-  const choices=originals.length?originals:applicable(unleashed,id,frame);
+  // Unleashed can add selectable designs to a form already supplied by Original.
+  const choices=[...applicable(pack,id,frame),...applicable(unleashed,id,frame)];
   if(!choices.length)return;
   return {id,frame,choices,design:choices.find(variant=>variant.id===selections[id])||choices[0]};
  }
@@ -310,6 +310,7 @@
   dialog.showModal();
   return true;
  }
+ addEventListener('okayu:locale',()=>{if(dialog?.open)render(view);});
  window.okayuMoemon={sprite,staticSprite,scopeEnabled,sync,open,openTeam,closeTeam,canChooseTeam,back:goBack,setPreference,entryEnabled:()=>preferences.moemonEntryAnimations,mount(button){toolbarButton=button;button.hidden=true;}};
  addEventListener('load',()=>void initialize().catch(()=>{}),{once:true});
 })();

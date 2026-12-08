@@ -11,11 +11,34 @@ from PIL import Image
 
 # Each prefix belongs to the exact Showdown form. The counts list only approved
 # designs, so a new or unfinished file in the source directory stays out.
+# A range preserves the source numbers when earlier designs live in Original.
 APPROVED = {
     "pikachualola": ("0025(ALOLA)", 1),
     "pikachucosplay": ("0025(COSPLAY)", 1),
     "pikachugmax": ("0025(GMAX)", 1),
+    "raichumegax": ("0026(MX)", 1),
+    "raichumegay": ("0026(MY)", 1),
+    "tauros": ("0128", range(3, 5)),
+    "taurospaldeacombat": ("0128(PALDEA-COMBAT)", 2),
+    "taurospaldeablaze": ("0128(PALDEA-BLAZE)", 2),
+    "taurospaldeaaqua": ("0128(PALDEA-AQUA)", 2),
+    "meganiummega": ("0154(M)", 2),
+    "skarmorymega": ("0227(M)", 1),
+    "clefablemega": ("0036(M)", 3),
+    "victreebelmega": ("0071(M)", 2),
+    "staraptormega": ("0398(M)", 2),
     "garchompmegaz": ("0445(MZ)", 1),
+    "heatranmega": ("0485(M)", 1),
+    "excadrillmega": ("0530(M)", 2),
+    "delphoxmega": ("0655(M)", 2),
+    "greninjamega": ("0658(M)", 1),
+    "floettemega": ("0670(M)", 2),
+    "pyroarmega": ("0668(M)", 1),
+    "malamarmega": ("0687(M)", 2),
+    "hawluchamega": ("0701(M)", 2),
+    "drampamega": ("0780(M)", 1),
+    "necrozmaduskmane": ("0800(DUSK-MANE)", 2),
+    "necrozmadawnwings": ("0800(DAWN-WINGS)", 2),
     "orbeetle": ("0826", 1),
     "orbeetlegmax": ("0826(GMAX)", 1),
     "indeedee": ("0876", 2),
@@ -42,8 +65,13 @@ APPROVED = {
     "tatsugiricurlymega": ("0978(CURLY-MEGA)", 1),
     "tatsugiridroopymega": ("0978(DROOPY-MEGA)", 1),
     "tatsugiristretchymega": ("0978(STRETCHY-MEGA)", 1),
+    "baxcaliburmega": ("0998(M)", 1),
     "gimmighoulroaming": ("0999(ROAMING)", 1),
     "ironleaves": ("1010", 2),
+    "ogerpontealtera": ("1017(TEAL-TERA)", 2),
+    "ogerponwellspringtera": ("1017(WELLSPRING-TERA)", 2),
+    "ogerponhearthflametera": ("1017(HEARTHFLAME-TERA)", 2),
+    "ogerponcornerstonetera": ("1017(CORNERSTONE-TERA)", 2),
     "ironboulder": ("1022", 2),
     "ironcrown": ("1023", 2),
     "terapagos": ("1024", 2),
@@ -84,8 +112,8 @@ def write_pack(output, pack):
 
 def build(source, output):
     species = {
-        name: [design(source, prefix, number) for number in range(1, count + 1)]
-        for name, (prefix, count) in APPROVED.items()
+        name: [design(source, prefix, number) for number in (range(1, numbers + 1) if isinstance(numbers, int) else numbers)]
+        for name, (prefix, numbers) in APPROVED.items()
     }
     write_pack(output, {"schema": "okayu-moemon-1", "species": species})
 

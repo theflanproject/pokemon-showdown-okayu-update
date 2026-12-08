@@ -10,7 +10,7 @@
   ['view-friends-all','users','Friends','Amigos'],
   ['resources','book','Info & Resources','Información y recursos'],
  ];
- const tr=(en,es)=>Dex.text.getLanguage()==='es'?es:TL(en);
+ const tr=(en,es)=>window.okayuI18n.phrase(en,es);
  const html=document.documentElement;
  let frame,language,currentMenu,background;
  let needsBackground=true;
@@ -80,11 +80,11 @@
   }
   const menu=root?.querySelector('div.mainmenu:has(>.mainmenu-left)');
   if(!menu)return;
-  if(currentMenu!==menu||language!==Dex.text.getLanguage()||!menu.querySelector('.okayu-home-nav')){
+  if(currentMenu!==menu||language!==window.okayuI18n.language()||!menu.querySelector('.okayu-home-nav')){
    const scroll=root.scrollTop;
    menu.querySelectorAll('.okayu-home-nav,.okayu-home-hero,.okayu-home-footer,.okayu-home-notice-close').forEach(el=>el.remove());
    currentMenu=menu;
-   language=Dex.text.getLanguage();
+   language=window.okayuI18n.language();
    build(menu);
    if(scroll)root.scrollTop=0;
   }
@@ -107,6 +107,7 @@
  }};
  function start(){
   PS.subscribe(schedule);
+  addEventListener('okayu:locale',schedule);
   addEventListener('okayu:resume',()=>{if(PS.panel===PS.mainmenu){needsBackground=true;schedule();}});
   new MutationObserver(schedule).observe(document.getElementById('ps-frame')||document.body,{childList:true,subtree:true});
   schedule();

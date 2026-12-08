@@ -207,7 +207,7 @@
    return mega.find(input=>input.closest('label')?.contains(marked)) || mega[0];
   }
   if(name==='item')return matches(['z'])[0]||mechanic('mega');
-  if(name==='max')return matches(['max'])[0];
+  if(name==='max')return matches(['max'])[0]||all('button[data-okayu-dynamax-explain]',root).find(visible);
  }
  function combatDirection(direction,dpad,scope,targets){
   if(dpad){

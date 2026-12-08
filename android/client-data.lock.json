@@ -11,5 +11,7 @@
   "/data/moves.js": "937f8930915ebf938ac28553e0c7e00a74c6b4aaea7516a541d27ce38b497ac3",
   "/data/teambuilder-tables.js": "568640f0d90786e87cbc8f08d4c52901d0b76221b241211670fb406ff7a9fe04",
   "/data/items.js": "02dd05c6f78961de985a4af53cf8b662f6b12b4eb77eeca477f652f0db69d646",
-  "/data/text/en.js": "c2948fe20c837315617fce1c91bdccf23a5bbb62dba41d314266e9be1ff932d9"
+  "/data/text/en.js": "c2948fe20c837315617fce1c91bdccf23a5bbb62dba41d314266e9be1ff932d9",
+  "/data/text/es.js": "4e4f9aa741f48973ea59941deee24e669e7fe430e1cb10c9454c2979c2005b71",
+  "/data/text/ja.js": "c61d9cecc8241d938001c7946237d931847720e1bd82cb511642ac7ef44696cf"
 }

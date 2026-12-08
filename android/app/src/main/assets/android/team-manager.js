@@ -7,7 +7,7 @@
   if(text!==undefined)element.textContent=text;
   return element;
  };
- const tr=(en,es)=>Dex.text.getLanguage()==='es'?es:TL(en);
+ const tr=(en,es)=>window.okayuI18n.phrase(en,es);
  const norm=value=>value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
  const icon=name=>window.okayuMenuIcon(name);
  let metadata;
@@ -302,7 +302,7 @@
    adjacent?.querySelector('.manager-team')?.focus();
   });
   function signature(){
-   return JSON.stringify([PS.prefs.theme,Dex.text.getLanguage(),room.curFolderKeep,PS.teams.list.map(team=>[team.key,team.name,team.format,formatName(team.format),team.folder,team.packedTeam,approval(team)?.rule])]);
+   return JSON.stringify([PS.prefs.theme,window.okayuI18n.language(),room.curFolderKeep,PS.teams.list.map(team=>[team.key,team.name,team.format,formatName(team.format),team.folder,team.packedTeam,approval(team)?.rule])]);
   }
   let last=signature();
   renderFilters();renderList();
@@ -376,6 +376,7 @@
   back(){if(!mounted)return false;mounted.back();return true;}};
  function start(){
   PS.subscribe(schedule);
+  addEventListener('okayu:locale',schedule);
   invalidateApprovals();
   PS.teams.subscribe(()=>{invalidateApprovals();schedule();});
   new MutationObserver(schedule).observe(document.getElementById('ps-frame')||document.body,{childList:true,subtree:true});

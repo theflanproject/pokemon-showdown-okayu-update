@@ -39,10 +39,11 @@
   rules:['book','Rules','Reglas'],
  };
  const html = document.documentElement;
+ const localeControls=new WeakMap();
  let frame;
  let expandedPickers=new Set();
  function phrase(en,es) {
-  return Dex.text.getLanguage()==='es'?es:TL(en);
+  return window.okayuI18n.phrase(en,es);
  }
  function makeTitle(heading,subtitle,icon) {
   const title=document.createElement('div');
@@ -135,6 +136,15 @@
     element.append(footer(button('back',phrase('Close','Cerrar'),()=>{if(PS.popups.at(-1)===id)PS.closePopup();})));
    }
    return;
+  }
+  if(room?.type==='options'||id.split('-')[0]==='options'){
+   let control=localeControls.get(element);
+   if(!control){
+    control=window.okayuI18n.control();
+    localeControls.set(element,control);
+   }
+   control.update();
+   if(control.label.parentElement!==element)element.append(control.label);
   }
   const [icon,en,es]=descriptor;
   const title=phrase(en,es);
@@ -295,6 +305,7 @@
  function start() {
   PS.subscribe(schedule);
   PS.prefs.subscribe(schedule);
+  addEventListener('okayu:locale',schedule);
   document.addEventListener('phd-open-settings',openPlusOptions);
   new MutationObserver(schedule).observe(document.getElementById('ps-frame')||document.body,{childList:true,subtree:true});
   schedule();

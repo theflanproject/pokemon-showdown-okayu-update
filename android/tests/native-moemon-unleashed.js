@@ -15,7 +15,7 @@
  const member=(form,shiny=false)=>({getSpeciesForme:()=>form,volatiles:{},shiny});
  const resolve=(form,front,shiny)=>okayuMoemon.sprite(member(form,shiny),front,{},undefined,false);
  const team={name:'Unleashed QA',format:'gen9ou',folder:'',packedTeam:Teams.pack(Teams.import(
-  'Manaphy\n- Surf\n\nEnamorus\nShiny: Yes\n- Moonblast\n\nOrbeetle\n- Psychic\n\nCharizard-Gmax\n- Flamethrower'))};
+  'Manaphy\n- Surf\n\nEnamorus\nShiny: Yes\n- Moonblast\n\nOrbeetle\n- Psychic\n\nCharizard-Gmax\n- Flamethrower\n\nGreninja\n- Surf'))};
  const id='battle-gen9customgame-992842';
  const send=PS.connection.send;
  const selector=()=>document.querySelector('#okayu-moemon-menu[open]');
@@ -35,7 +35,7 @@
      const sprite=resolve(name,front,shiny);
      assert(sprite?.okayuMoemon===expected(key),'Wrong design for '+[name,front,shiny,enabled]);
      const actual=new Uint8Array(await fetch(sprite.url).then(r=>r.arrayBuffer()));
-     const frame=unleashed.species[key][0].frames[(front?0:2)+Number(shiny)];
+     const frame=(original.species[key]||unleashed.species[key])[0].frames[(front?0:2)+Number(shiny)];
      const image=Uint8Array.from(atob(frame),c=>c.charCodeAt(0));
      assert(actual.length===image.length&&actual.every((byte,i)=>byte===image[i]),'Wrong frame for '+name);
      views.push(sprite.url);
@@ -43,6 +43,10 @@
     }
     assert(new Set(views).size===4,'Four view URLs were not preserved for '+name);
    }
+   assert(resolve('Greninja',true,false)?.okayuMoemon===expected('greninja'),'Base Greninja lost its default art');
+   assert(resolve('Greninja-Ash',false,true)?.okayuMoemon===expected('greninjaash'),'Ash-Greninja lost its art');
+   assert(enabled?resolve('Greninja-Bond',true,false)?.okayuMoemon===expected('greninja'):!resolve('Greninja-Bond',true,false),
+    'Greninja-Bond fallback changed');
    assert(resolve('Manaphy',true,false)?.okayuMoemon===expected('manaphy'),'Original art changed');
    for(const [form,key] of [
     ['Meowstic','meowstic'],['Meowstic-F','meowsticf'],
@@ -82,7 +86,11 @@
   assert(cards[1].querySelector('img').src===preview[1].src&&cards[2].querySelector('img').src===preview[2].src,
    'Favorite sprites did not use the same front art');
   assert(cards[3].querySelector('img').src===preview[3].src,'Selector missed the Beta fallback');
-  cards[1].click();
+  cards[4].click();
+  const greninjaDesigns=selector().querySelectorAll('.okayu-moemon-card');
+  assert(greninjaDesigns.length===3,'Base Greninja should have three designs and no Rocket');
+  okayuMoemon.back();
+  selector().querySelectorAll('.okayu-moemon-card')[1].click();
   const designs=selector().querySelectorAll('.okayu-moemon-card');
   assert(designs.length===2&&designs[0].getAttribute('aria-pressed')==='true','Enamorus did not keep both designs in order');
   designs[1].click();
@@ -133,7 +141,15 @@
   await until(()=>gap.sprite.sp.okayuEmerald,'Turning off Beta did not reveal the usual battle placeholder');
   assert(ally.sprite.sp.okayuMoemon===expected('meowsticfmega')&&avatar.sprite.sp.okayuMoemon===expected('enamorus')&&
    beetle.sprite.sp.okayuMoemon===expected('orbeetlegmax'),'Turning off Beta changed exact battle art');
-  return {framesChecked:checked,enamorusC:true,teamEditor:true,favorites:true,doubles:true,gigantamax:true,betaFallback:true};
+  PS.receive('>'+id+'\n|switch|p1a: Rocket|Greninja, shiny|100/100');
+  const greninja=await until(()=>{
+   const mon=battle.nearSide.active[0];
+   return battle.atQueueEnd&&mon?.sprite?.sp?.okayuMoemon===expected('greninja')&&mon;
+  },'Greninja base did not render in battle');
+  PS.receive('>'+id+'\n|detailschange|p1a: Rocket|Greninja-Mega, shiny');
+  await until(()=>battle.atQueueEnd&&greninja.sprite.sp.okayuMoemon===expected('greninjamega'),'Mega Greninja did not switch to Rocket');
+  assert(greninja.sprite.sp.url===resolve('Greninja-Mega',false,true).url,'Mega Greninja lost its shiny back');
+  return {greninjaMega:true,framesChecked:checked,enamorusC:true,teamEditor:true,favorites:true,doubles:true,gigantamax:true,betaFallback:true};
  }finally{
   okayuMoemon.closeTeam();
   if(PS.rooms[id])PS.removeRoom(PS.rooms[id]);

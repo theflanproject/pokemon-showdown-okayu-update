@@ -63,16 +63,23 @@ class PackagedClient(unittest.TestCase):
    'pikachualola':1,'pikachucosplay':1,'pikachugmax':1,'garchompmegaz':1,'zaciancrowned':1,
    'tatsugiridroopy':1,'tatsugiristretchy':1,'tatsugiricurlymega':1,'tatsugiridroopymega':1,
    'tatsugiristretchymega':1,'gimmighoulroaming':1,'urshifugmax':1,'urshifurapidstrikegmax':1,
+   'raichumegax':1,'raichumegay':1,'floettemega':2,'heatranmega':1,'staraptormega':2,'greninjamega':1,
+   'tauros':2,'taurospaldeacombat':2,'taurospaldeablaze':2,'taurospaldeaaqua':2,
+   'meganiummega':2,'skarmorymega':1,'delphoxmega':2,'baxcaliburmega':1,
+   'excadrillmega':2,'pyroarmega':1,'hawluchamega':2,'clefablemega':3,'malamarmega':2,
+   'drampamega':1,'victreebelmega':2,'necrozmaduskmane':2,'necrozmadawnwings':2,
+   'ogerpontealtera':2,'ogerponwellspringtera':2,'ogerponhearthflametera':2,'ogerponcornerstonetera':2,
   }
   self.assertEqual(pack['schema'],'okayu-moemon-1')
   self.assertEqual({key:len(variants) for key,variants in pack['species'].items()},expected_counts)
   original=json.loads((ASSETS/'okayu/moemon-pack.json').read_text())['species']
   self.assertTrue({'urshifu','urshifurapidstrike'}<=original.keys())
-  self.assertFalse(original.keys() & pack['species'].keys())
+  self.assertEqual(original.keys() & pack['species'].keys(),{'tauros'})
   ids=set()
   for key,variants in pack['species'].items():
    with self.subTest(key=key):
-    self.assertEqual([variant['number'] for variant in variants],list(range(1,expected_counts[key]+1)))
+    numbers=[3,4] if key=='tauros' else list(range(1,expected_counts[key]+1))
+    self.assertEqual([variant['number'] for variant in variants],numbers)
     for variant in variants:
      self.assertNotIn(variant['id'],ids)
      ids.add(variant['id'])
@@ -80,6 +87,32 @@ class PackagedClient(unittest.TestCase):
      self.assertEqual(len(frames),4)
      self.assertTrue(all(frame.startswith(b'\x89PNG\r\n\x1a\n') for frame in frames))
      self.assertEqual(hashlib.sha256(b''.join(frames)).hexdigest(),variant['sha256'])
+ def test_greninja_rocket_is_only_a_mega(self):
+  original=json.loads((ASSETS/'okayu/moemon-pack.json').read_text())['species']
+  unleashed=json.loads((ASSETS/'okayu/moemon-unleashed.json').read_text())['species']
+  rocket='66416187b10685f0d4c89f3b84a13d090103bce29dc6f94d2e20f3d7d19b934b'
+  self.assertFalse(any(design['sha256']==rocket for variants in original.values() for design in variants))
+  self.assertEqual([design['id'] for design in original['greninja']],
+                   ['224de21fc3abce7b','3027d6c34c78c012','281fa2dd2471b3bc'])
+  self.assertEqual(original['greninjaash'][0]['id'],'1abc404653eb172c')
+  mega_rocket='b2174d41a4537d053b4c847ff059f3b59913dba8835896e2ada285ad1c4efb2a'
+  self.assertEqual([key for key, variants in unleashed.items() if any(d['sha256']==mega_rocket for d in variants)],
+                   ['greninjamega'])
+ def test_origin_art_preserves_original_frames_and_ids(self):
+  pack=json.loads((ASSETS/'okayu/moemon-pack.json').read_text())['species']
+  unleashed=json.loads((ASSETS/'okayu/moemon-unleashed.json').read_text())['species']
+  beta=json.loads((ASSETS/'okayu/moemon-beta.json').read_text())
+  for species,bases,variant,sha in [
+   ('dialga',['fad78413bb549af1','16fdf088c91b9cd9','729509212ed370fa','087226382bfade89'],
+    '97721b79dacc1d43','0ff15db41e21573a1a955b094b76f278b9e4a3dc484af805920e8e21bcce4421'),
+   ('palkia',['e8ffde2504e91115','e4220afa3241f545'],
+    '99109c8d5e9d2029','26849de909fff5aa40fee48dd71d0350d2887235fc99430c65d61b49a5521d24'),
+  ]:
+   origin=species+'origin'
+   self.assertEqual([v['id'] for v in pack[species]],bases)
+   self.assertEqual([(v['id'],v['sha256']) for v in pack[origin]],[(variant,sha)])
+   self.assertNotIn(origin,beta)
+   self.assertNotIn(origin,unleashed)
  def test_mechanic_activations_are_packaged(self):
   html=(ASSETS/'index.html').read_text()
   for name in ['activation-effects.js','activation-effects.css']:

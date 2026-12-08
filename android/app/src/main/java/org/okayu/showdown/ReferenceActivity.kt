@@ -46,7 +46,7 @@ class ReferenceActivity : Activity() {
   }
   layout.addView(browser, LinearLayout.LayoutParams(-1, 0, 1f))
   val back = Button(this).apply {
-   text = if (resources.configuration.locales[0].language == "es") "‹ Volver" else "‹ Back"
+   text = OkayuLanguage.text(this@ReferenceActivity, R.string.ui_back)
    setTextColor(Color.WHITE)
    setBackgroundColor(Color.rgb(16, 16, 20))
    setOnClickListener { navigateBack() }

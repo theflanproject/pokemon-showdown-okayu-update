@@ -1,6 +1,6 @@
 {
-  "species": 1343,
-  "designs": 3112,
+  "species": 1345,
+  "designs": 3111,
   "masc_skipped": [
     "Gen1/0007(Masc)-1.png",
     "Gen1/0008(Masc)-1.png",
@@ -130,7 +130,9 @@
     "ninetalesalola": "Regional Forms/0038A_Alola.png",
     "zapdosgalar": "Regional Forms/0145A_Galar.png",
     "moltresgalar": "Regional Forms/0146A_Galar.png",
-    "qwilfishhisui": "Regional Forms/0211A_Hisui.png"
+    "qwilfishhisui": "Regional Forms/0211A_Hisui.png",
+    "dialgaorigin": "ADDITIONAL/Alts/0483A_Primal.png",
+    "palkiaorigin": "ADDITIONAL/Alts/0484-A_Primal.png"
   },
   "supplement_audit": {
     "counts": {
@@ -5750,13 +5752,13 @@
       {
         "source": "ADDITIONAL",
         "file": "Alts/0483A_Primal.png",
-        "species": "dialga",
+        "species": "dialgaorigin",
         "action": "added"
       },
       {
         "source": "ADDITIONAL",
         "file": "Alts/0484-A_Primal.png",
-        "species": "palkia",
+        "species": "palkiaorigin",
         "action": "added"
       },
       {

@@ -2,6 +2,7 @@
 (()=>{
  const anchors=new WeakMap();
  const moemonAnchors=new WeakMap();
+ const normalArt=new WeakMap();
  const gap=6;
 
  function rect(element,allowHidden=false){
@@ -43,7 +44,7 @@
  }
 
  function spriteWidth(size,sprite){
-  return sprite.sp?.okayuStaticEnlarged?size.width/2:sprite.sp?.okayuStatic?size.width:0;
+  return sprite.sp?.okayuStatic?size.width:0;
  }
 
  function enemyCardGeometry(panel,scale,property='--okayu-moemon-enemy-x'){
@@ -153,6 +154,20 @@
   const near=activeSprites(battle.nearSide);
   const far=activeSprites(battle.farSide);
   const sprites=[...near,...far];
+  const members=[...battle.nearSide.active,...battle.farSide.active];
+  for(const pokemon of members){
+   const sprite=pokemon?.sprite;
+   if(!sprite?.sp)continue;
+   const dynamax=pokemon.volatiles?.dynamax;
+   if(!dynamax&&!sprite.sp.okayuStaticEnlarged)normalArt.set(sprite,sprite.sp);
+   else if(!normalArt.has(sprite)&&dynamax){
+    // A replay can first render a slot after it has already grown.
+    const undynamaxed=Object.create(pokemon);
+    undynamaxed.volatiles={...pokemon.volatiles};
+    delete undynamaxed.volatiles.dynamax;
+    normalArt.set(sprite,Dex.getSpriteData(undynamaxed,sprite.isFrontSprite,{gen:scene.gen,mod:scene.mod}));
+   }
+  }
   const hasMoemon=sprites.some(sprite=>sprite.sp?.okayuStatic);
   root.toggleAttribute('data-okayu-moemon-field',hasMoemon);
   dockMechanics(root);
@@ -177,9 +192,9 @@
   // Bring the singles matchup inward while preserving the HUD's vertical lanes.
   const singlesInset=battle.gameType==='singles'?Math.min(96,innerWidth*.08):0;
   const units=sprite=>{
-   const box=scene.pos({x:sprite.x,y:sprite.y,z:sprite.z},sprite.sp);
-   const factor=previous?.get(sprite.sp)?.factor||1;
-   return {width:box.width*scale/factor,height:box.height*scale/factor};
+   const art=normalArt.get(sprite)||sprite.sp;
+   const box=scene.pos({x:sprite.x,y:sprite.y,z:sprite.z},art);
+   return {width:box.width*scale,height:box.height*scale};
   };
   const allies=near.flatMap(sprite=>{
    const panel=sprite.__phdPanel;
@@ -213,31 +228,27 @@
    ...sprites.map(sprite=>sprite.__phdPanel||sprite.$statbar?.[0])
     .filter(panel=>!enemyPanels.has(panel)).map(panel=>rect(panel,true)),
    ...sprites.filter(sprite=>sprite.sp&&!sprite.sp.okayuStatic).map(sprite=>{
-    const {left,top,width,height}=scene.pos({x:sprite.x,y:sprite.y,z:sprite.z},sprite.sp);
+    const {left,top,width,height}=scene.pos({x:sprite.x,y:sprite.y,z:sprite.z},normalArt.get(sprite)||sprite.sp);
     return {left:stage.left+left*scale,top:stage.top+top*scale,
      right:stage.left+(left+width)*scale,bottom:stage.top+(top+height)*scale};
    }),
   ].filter(Boolean);
   const next=new Map();
-  const mark=(sprite,box,factor)=>next.set(sprite.sp,{
-   cx:(box.left+(box.right-box.left)/2-stage.left)/scale,
-   bottom:(box.bottom-stage.top)/scale,factor,
-   x:sprite.x,y:sprite.y,z:sprite.z,
-  });
+  const mark=(sprite,box)=>{
+   const anchor={cx:(box.left+(box.right-box.left)/2-stage.left)/scale,
+   bottom:(box.bottom-stage.top)/scale,x:sprite.x,y:sprite.y,z:sprite.z};
+   next.set(sprite.sp,anchor);
+   next.set(sprite,anchor);
+  };
   for(const sprite of near){
    if(!sprite.sp?.okayuStatic)continue;
    const card=rect(sprite.__phdPanel||sprite.$statbar?.[0],true);
    if(!card)continue;
    const size=units(sprite);
    const cx=(card.left+card.right)/2;
-   const right=laneRight(card.top-size.height,card.top);
-   // Fit only the extra enlargement from Dynamax if a narrow lane cannot contain it.
-   const neighbors=allies.filter(ally=>ally.sprite!==sprite).map(ally=>rect(ally.panel,true)).filter(Boolean);
-   const available=Math.min(cx-gap,right-cx,...neighbors.map(box=>Math.abs(cx-(box.left+box.right)/2)-box.width/2-gap));
-   const factor=sprite.sp.okayuStaticEnlarged?Math.min(1,Math.max(.5,2*available/size.width)):1;
-   const half=size.width*factor/2;
-   const box={left:cx-half,right:cx+half,top:card.top-size.height*factor,bottom:card.top};
-   mark(sprite,box,factor);
+   const half=size.width/2;
+   const box={left:cx-half,right:cx+half,top:card.top-size.height,bottom:card.top};
+   mark(sprite,box);
    obstacles.push(box);
   }
   const field={left:gap,top:gap,right:innerWidth-gap,bottom:Math.min(height-gap,hud?.top||height-gap)};
@@ -251,21 +262,12 @@
     top:card?card.raw.bottom+gap:height*.24};
    return [{sprite,size,desired}];
   });
-  const candidates=(factor)=>rivals.map(({sprite,size,desired})=>{
-   const fit=sprite.sp.okayuStaticEnlarged?factor:1;
-   const scaled={width:size.width*fit,height:size.height*fit};
-   const target={left:desired.left+(size.width-scaled.width)/2,top:desired.top};
-   return rivalPlacements(sprite,sprite.__phdPanel,scaled,target,field,obstacles,scale)
-    .map(placement=>({...placement,factor:fit}));
-  });
-  let rivalLayout=chooseRivals(candidates(1));
-  if(!rivalLayout.length&&rivals.some(({sprite})=>sprite.sp.okayuStaticEnlarged)){
-   rivalLayout=chooseRivals(candidates(.5));
-  }
+  const rivalLayout=chooseRivals(rivals.map(({sprite,size,desired})=>
+   rivalPlacements(sprite,sprite.__phdPanel,size,desired,field,obstacles,scale)));
   if(rivalLayout.length){
-   for(const {sprite,art,panel,shift,factor} of rivalLayout){
+   for(const {sprite,art,panel,shift} of rivalLayout){
     panel.style.setProperty('--okayu-moemon-enemy-x',shift+'px');
-    mark(sprite,art,factor);
+    mark(sprite,art);
    }
   }else{
    // Reserve the original cards while placing the artwork. Then align both
@@ -278,11 +280,10 @@
    }
    const fallback=[];
    for(const {sprite,size,desired} of rivals){
-    const factor=sprite.sp.okayuStaticEnlarged?.5:1;
-    const box=placeOnField(size.width*factor,size.height*factor,desired,field,occupied);
+    const box=placeOnField(size.width,size.height,desired,field,occupied);
     if(!box)continue;
     occupied.push(box);
-    mark(sprite,box,factor);
+    mark(sprite,box);
     const panel=sprite.__phdPanel,geometry=enemyCardGeometry(panel,scale);
     if(!geometry)continue;
     const card=geometry.boxAt((box.left+box.right)/2);
@@ -344,19 +345,28 @@
   plusDock(scene,sp){return anchors.get(scene)?.get(sp);},
   anchor(scene,sp,original){if(scene.battle?.gameType!=='doubles'||sp.__phdFront!==false)return original;const a=anchors.get(scene)?.get(sp);return a?{...original,...a}:original;},
   moemonPosition(scene,loc,sp,css,nativePos){
-   const anchor=sp?.okayuStatic&&moemonAnchors.get(scene)?.get(sp);
+   const positions=sp?.okayuStatic&&moemonAnchors.get(scene);
+   if(!positions)return null;
+   let anchor=positions.get(sp);
+   if(!anchor){
+    // Transformations replace the SpriteData object before the next layout pass.
+    const member=[...scene.battle.nearSide.active,...scene.battle.farSide.active]
+     .find(pokemon=>pokemon?.sprite?.sp===sp);
+    anchor=positions.get(member?.sprite);
+   }
    if(!anchor)return null;
    const rest=nativePos.call(scene,{x:anchor.x,y:anchor.y,z:anchor.z},sp);
-   const width=css.width*anchor.factor,height=css.height*anchor.factor;
+   const {width,height}=css;
    const dx=css.left+css.width/2-rest.left-rest.width/2;
    const dy=css.top+css.height/2-rest.top-rest.height/2;
    return {...css,width,height,left:anchor.cx+dx-width/2,
-    top:anchor.bottom+dy-(height+rest.height*anchor.factor)/2};
+    top:anchor.bottom+dy-(height+rest.height)/2};
   },
   refresh(root,room,geometry,choiceStrip){
    root.dataset.okayuDoubles=String(room.battle.gameType==='doubles');
    alignPlusRivals(root,room.battle,geometry);
    layoutMoemon(root,room,geometry,choiceStrip);
+   window.okayuBattleOcclusion?.sync(room.battle);
    // Place active status chips against the measured HP cards, not desktop offsets.
    if(innerWidth>=1000){const layer=root.querySelector('.phd-layer');if(layer){const frame=layer.getBoundingClientRect(),active=new Set();for(const side of [room.battle.nearSide,room.battle.farSide])for(const pokemon of side.active||[]){const sprite=pokemon?.sprite,card=sprite?.__phdPanel,chip=sprite?.__phdChips;if(!card||!chip)continue;active.add(chip);if(!chip.hasAttribute('data-okayu-active-hud'))chip.setAttribute('data-okayu-active-hud','');const box=card.getBoundingClientRect(),left=(box.left+box.width/2-frame.left)/geometry.scale-chip.offsetWidth/2,top=side===room.battle.farSide?(box.bottom-frame.top+6)/geometry.scale:(box.top-frame.top-6)/geometry.scale-chip.offsetHeight;for(const [key,value] of [['--okayu-chip-left',left+'px'],['--okayu-chip-top',top+'px']])if(chip.style.getPropertyValue(key)!==value)chip.style.setProperty(key,value);}for(const chip of root.querySelectorAll('.phd-chips[data-okayu-active-hud]'))if(!active.has(chip))chip.removeAttribute('data-okayu-active-hud');}}
    if(room.battle.gameType!=='doubles')return;

@@ -9,7 +9,6 @@
  let tab = 'general';
  let toolbar = null;
  let toolbarKey = '';
- const spanish = () => window.Dex?.text?.getLanguage?.() === 'es';
 
  function button(label, action, selected = false) {
   const control = document.createElement('button');
@@ -23,7 +22,6 @@
  let committing = false;
 
  function confirmChoice(title, entries, apply, returnTo) {
-  const es = spanish();
   const dialog = document.createElement('dialog');
   dialog.className = 'okayu-team-choice';
   dialog.setAttribute('aria-label', title);
@@ -32,8 +30,8 @@
   const list = document.createElement('div');
   list.className = 'okayu-team-choice-list';
   let candidate = entries.find(entry => entry.current);
-  const cancel = button(es ? 'Cancelar' : 'Cancel', () => dialog.close());
-  const confirm = button(es ? 'Confirmar' : 'Confirm', () => {
+  const cancel = button(window.okayuI18n.phrase('Cancel', 'Cancelar'), () => dialog.close());
+  const confirm = button(window.okayuI18n.phrase('Confirm', 'Confirmar'), () => {
    const choice = candidate;
    dialog.close('confirmed');
    if (choice) apply(choice.value);
@@ -70,7 +68,7 @@
    event.preventDefault();
    event.stopImmediatePropagation();
    const nature = select.name === 'nature';
-   const title = nature ? (spanish() ? 'Naturaleza' : 'Nature') : (spanish() ? 'Teratipo' : 'Tera Type');
+   const title = nature ? (window.okayuI18n.phrase('Nature', 'Naturaleza')) : (window.okayuI18n.phrase('Tera Type', 'Teratipo'));
    const entries = [...select.options].filter(option => !option.disabled).map(option => ({
     value: option.value, label: option.label.trim() || window.TL?.(Dex.types.get(option.value)) || option.value,
     current: option.selected,
@@ -97,9 +95,9 @@
   const details = species?.exists ? species.types.join(' · ') + ' · #' + species.num : description;
   const previous = PS.room.editor.sets[focus.setIndex]?.species;
   const warning = type === 'pokemon' && previous && previous !== name ?
-   (spanish() ? 'Revisa los campos del set después de cambiar la especie.' : 'Review the set fields after changing species.') : '';
-  confirmChoice(label || (spanish() ? 'Vaciar espacio' : 'Clear slot'),
-   [{value: row.dataset.entry, label: [details || label || (spanish() ? 'Sin selección' : 'None'), warning].filter(Boolean).join(' · '), current: true}], () => {
+   (window.okayuI18n.phrase('Review the set fields after changing species.', 'Revisa los campos del set después de cambiar la especie.')) : '';
+  confirmChoice(label || (window.okayuI18n.phrase('Clear slot', 'Vaciar espacio')),
+   [{value: row.dataset.entry, label: [details || label || (window.okayuI18n.phrase('None', 'Sin selección')), warning].filter(Boolean).join(' · '), current: true}], () => {
     if (!row.isConnected || PS.room?.editor?.innerFocus !== focus) return;
     committing = true;
     try { row.click(); } finally { committing = false; }
@@ -114,8 +112,8 @@
  }
 
  const statIds = ['hp', 'atk', 'def', 'spe', 'spd', 'spa'];
- const statLabels = () => spanish() ? ['PS', 'Ata', 'Def', 'Vel', 'Def. Esp.', 'At. Esp.'] :
-  ['HP', 'Atk', 'Def', 'Spe', 'Sp. Def', 'Sp. Atk'];
+ const statLabels = () => [['HP','PS'],['Atk','Ata'],['Def','Def'],['Spe','Vel'],
+  ['Sp. Def','Def. Esp.'],['Sp. Atk','At. Esp.']].map(([en,es])=>window.okayuI18n.phrase(en,es));
  let preview;
  let previewKey;
  let previewedMember;
@@ -141,7 +139,7 @@
    room.append(preview);
    previewKey = '';
   }
-  const key = JSON.stringify([editor.sets.indexOf(selected), selected, tab, page, editor.defaultLevel, editor.format, spanish()]);
+  const key = JSON.stringify([editor.sets.indexOf(selected), selected, tab, page, editor.defaultLevel, editor.format, window.okayuI18n.language()]);
   if (key === previewKey) return;
   previewKey = key;
   const species = editor.dex.species.get(selected.species);
@@ -169,7 +167,7 @@
    else sprite.hidden = true;
   });
   const meta = document.createElement('p');
-  meta.textContent = [hasNickname ? speciesName : '', (spanish() ? 'Nv. ' : 'Lv. ') + (selected.level || editor.defaultLevel),
+  meta.textContent = [hasNickname ? speciesName : '', (window.okayuI18n.phrase('Lv. ', 'Nv. ')) + (selected.level || editor.defaultLevel),
    ...species.types.map(type => window.TL?.(editor.dex.types.get(type)) || type)].filter(Boolean).join(' · ');
   preview.replaceChildren(heading, sprite, meta);
   if(previewedMember&&previewedMember!==selected&&!window.okayuLiveTeam?.surface()&&sprite.getClientRects().length){
@@ -216,13 +214,12 @@
 
  function openTraining(editor, set) {
   if (editor.readonly || editor.gen < 3 || editor.isLetsGo || editor.isChampions || editor.formeLegality === 'hackmons') return false;
-  const es = spanish();
   const sourceRoom = PS.room;
   const draft = {...set, evs: {...set.evs}, ivs: {...editor.getIVs(set)}};
   const dialog = document.createElement('dialog');
   dialog.className = 'okayu-team-choice okayu-training';
   const header = document.createElement('h2');
-  header.textContent = es ? 'Entrenamiento' : 'Training';
+  header.textContent = window.okayuI18n.phrase('Training', 'Entrenamiento');
   dialog.setAttribute('aria-label',header.textContent);
   const budget = document.createElement('p');
   budget.setAttribute('aria-live','polite');
@@ -233,7 +230,7 @@
   const outputs = [];
   let dirty = false;
   const close = () => dialog.close();
-  const apply = button(es ? 'Aplicar' : 'Apply', () => {
+  const apply = button(window.okayuI18n.phrase('Apply', 'Aplicar'), () => {
    if (PS.room !== sourceRoom || !editor.sets.includes(set)) return close();
    if (dirty) {
     Object.assign(set, {evs:draft.evs, ivs:draft.ivs, nature:draft.nature});
@@ -244,15 +241,15 @@
    }
    close();
   });
-  const cancel = button(es ? 'Descartar' : 'Discard', close);
+  const cancel = button(window.okayuI18n.phrase('Discard', 'Descartar'), close);
   const refresh = () => {
    const used = statIds.reduce((sum,id)=>sum+(draft.evs[id] || 0),0);
    bar.value = used;
-   budget.textContent = used + ' / 510 EV · ' + (es ? 'Disponibles ' : 'Available ') + (510-used);
+   budget.textContent = used + ' / 510 EV · ' + (window.okayuI18n.phrase('Available ', 'Disponibles ')) + (510-used);
    apply.disabled = used > 510;
    statValues(editor,draft).forEach((value,i)=>{outputs[i].textContent=value;});
   };
-  for (const text of [es ? 'Estadística' : 'Stat','EV','IV',es ? 'Total' : 'Final']) {
+  for (const text of [window.okayuI18n.phrase('Stat', 'Estadística'),'EV','IV',window.okayuI18n.phrase('Final', 'Total')]) {
    const heading = document.createElement('strong');
    heading.textContent = text;
    grid.append(heading);
@@ -302,14 +299,14 @@
     value:value.name, current:value.name === (draft.nature || 'Serious'),
     label:TL(value) + (value.plus ? ' (+' + TL.statShort[value.plus] + ' / −' + TL.statShort[value.minus] + ')' : ''),
    }));
-   confirmChoice(es ? 'Naturaleza' : 'Nature',entries,value=>{
+   confirmChoice(window.okayuI18n.phrase('Nature', 'Naturaleza'),entries,value=>{
     dirty = dirty || value !== (draft.nature || 'Serious');
     draft.nature = value === 'Serious' ? undefined : value;
     labelNature();
     refresh();
    },nature);
   });
-  function labelNature() {nature.textContent = (es ? 'Naturaleza: ' : 'Nature: ') + TL(BattleNatures[draft.nature || 'Serious']);}
+  function labelNature() {nature.textContent = (window.okayuI18n.phrase('Nature: ', 'Naturaleza: ')) + TL(BattleNatures[draft.nature || 'Serious']);}
   labelNature();
   const footer = document.createElement('footer');
   footer.append(cancel,apply);
@@ -326,10 +323,10 @@
     refresh();
    }, null);
   };
-  presets.append(button(es ? 'Restablecer EV' : 'Reset EVs', () =>
-   setPreset('evs',0,es ? 'Restablecer todos los EV' : 'Reset all EVs')));
-  presets.append(button(es ? 'Maximizar IV' : 'Maximize IVs', () =>
-   setPreset('ivs',31,es ? 'Reemplazar todos los IV por 31, incluidos los ceros' : 'Replace all IVs with 31, including zeroes')));
+  presets.append(button(window.okayuI18n.phrase('Reset EVs', 'Restablecer EV'), () =>
+   setPreset('evs',0,window.okayuI18n.phrase('Reset all EVs', 'Restablecer todos los EV'))));
+  presets.append(button(window.okayuI18n.phrase('Maximize IVs', 'Maximizar IV'), () =>
+   setPreset('ivs',31,window.okayuI18n.phrase('Replace all IVs with 31, including zeroes', 'Reemplazar todos los IV por 31, incluidos los ceros'))));
   dialog.append(header,budget,bar,nature,grid,presets,footer);
   room.append(dialog);
   training = {dialog,dirty:()=>dirty,apply};
@@ -345,10 +342,9 @@
   const current = training;
   if (!current.dirty()) {current.dialog.close();next();}
   else {
-   const es = spanish();
-   confirmChoice(es ? 'Cambios de entrenamiento' : 'Training changes',[
-    {value:'apply',label:es ? 'Aplicar' : 'Apply'},
-    {value:'discard',label:es ? 'Descartar' : 'Discard'},
+   confirmChoice(window.okayuI18n.phrase('Training changes', 'Cambios de entrenamiento'),[
+    {value:'apply',label:window.okayuI18n.phrase('Apply', 'Aplicar')},
+    {value:'discard',label:window.okayuI18n.phrase('Discard', 'Descartar')},
    ],value=>{if(value==='apply'){if(current.apply.disabled)return;current.apply.click();}else current.dialog.close();next();},null);
   }
   return true;
@@ -381,9 +377,8 @@
    room.prepend(toolbar);
    toolbarKey = '';
   }
-  const es = spanish();
   const names = editor.sets.map(set => editor.getNickname(set));
-  const key = JSON.stringify([page, tab, index, names, editor.sets.map(set => set.species), !!focus, es]);
+  const key = JSON.stringify([page, tab, index, names, editor.sets.map(set => set.species), !!focus, window.okayuI18n.language()]);
   const picker = focus?.querySelector('.searchboxwrapper');
   if (picker) {
    let context = picker.previousElementSibling;
@@ -393,11 +388,10 @@
     picker.before(context);
    }
    const kind = editor.innerFocus?.type;
-   const names = es ? {pokemon:'Especie',move:'Movimiento',item:'Objeto',ability:'Habilidad'} :
-    {pokemon:'Species',move:'Move',item:'Item',ability:'Ability'};
+   const labels={pokemon:'Species',move:'Move',item:'Item',ability:'Ability'};
    const slot = editor.innerFocus?.typeIndex;
-   const label = [names[kind], focusedSet && editor.getNickname(focusedSet),
-    kind === 'move' && slot >= 0 ? (es ? 'Espacio ' : 'Slot ') + (slot + 1) : ''].filter(Boolean).join(' · ');
+   const label = [labels[kind]&&window.okayuI18n.t(labels[kind]), focusedSet && editor.getNickname(focusedSet),
+    kind === 'move' && slot >= 0 ? (window.okayuI18n.phrase('Slot ', 'Espacio ')) + (slot + 1) : ''].filter(Boolean).join(' · ');
    if (context.textContent !== label) context.textContent = label;
   }
   toolbar.hidden = !!focus;
@@ -428,14 +422,14 @@
   actions.className = 'okayu-editor-actions';
   toolbar.append(actions);
   if (page === 'team') {
-   if (selected) actions.append(button(es ? 'Editar Pokémon' : 'Edit Pokémon', () => {
+   if (selected) actions.append(button(window.okayuI18n.phrase('Edit Pokémon', 'Editar Pokémon'), () => {
     page = 'pokemon';
     tab = 'general';
     schedule();
    }));
    return;
   }
-  actions.append(button(es ? 'Volver al equipo' : 'Back to team', () => navigate(() => {
+  actions.append(button(window.okayuI18n.phrase('Back to team', 'Volver al equipo'), () => navigate(() => {
    page = 'team';
    schedule();
   })));
@@ -447,7 +441,7 @@
    ['actions', 'Más acciones', 'More actions'],
   ];
   for (const [id, labelEs, labelEn] of tabs) {
-   const control = button(es ? labelEs : labelEn, () => navigate(() => {
+   const control = button(window.okayuI18n.phrase(labelEn,labelEs), () => navigate(() => {
     tab = id;
     if (id === 'details') {
      room.querySelector('.set-list [data-okayu-selected] button[name="' + id + '"]')?.click();
@@ -537,6 +531,7 @@
 
  function start() {
   PS.subscribe(schedule);
+  addEventListener('okayu:locale',schedule);
   window.addEventListener('okayu:sprite-styles', () => {
    previewKey = '';
    if (room && !window.okayuLiveTeam?.surface()) PS.room?.update(null);

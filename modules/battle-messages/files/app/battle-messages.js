@@ -7,6 +7,11 @@
  let hidden=false;
  try{hidden=localStorage.getItem(key)==='true';}catch{}
  const labels=()=>{
+  const text=window.okayuI18n?.t;
+  if(text)return {
+   name:text('Battle text'),state:text(hidden?'Hidden status':'Visible status'),
+   action:text(hidden?'Show battle messages':'Hide battle messages'),
+  };
   const es=window.Dex?.text?.getLanguage?.()==='es';
   return es?{name:'Textos',state:hidden?'ocultos':'visibles',action:hidden?'Mostrar avisos sobre el combate':'Ocultar avisos sobre el combate'}:
    {name:'Text',state:hidden?'hidden':'visible',action:hidden?'Show battle messages':'Hide battle messages'};
@@ -46,6 +51,7 @@
   else if(wrapper.parentElement!==controls)controls.append(wrapper);
   paint();
  }
+ window.addEventListener('okayu:locale',paint);
  window.addEventListener('storage',event=>{if(event.key===key){hidden=event.newValue==='true';paint();}});
  window.PS?.prefs?.subscribe?.(name=>{if(!name||name==='language'||name==='serversettings'||name==='theme')paint();});
  window.__showdownProBattleMessages={attach,setHidden,get hidden(){return hidden;}};
