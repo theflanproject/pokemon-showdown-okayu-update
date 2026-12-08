@@ -11,7 +11,13 @@
  const original=await fetch('/okayu/moemon-pack.json').then(r=>r.json());
  const unleashed=await fetch('/okayu/moemon-unleashed.json').then(r=>r.json());
  let enamorusVariant=0;
- const expected=name=>(original.species[name]||unleashed.species[name])[name==='enamorus'?enamorusVariant:0].id;
+ const saved=JSON.parse(localStorage.getItem('okayu.moemon.variants.v1')||'{}');
+ const design=name=>{
+  if(name==='enamorus')return unleashed.species.enamorus[enamorusVariant];
+  const choices=[...(original.species[name]||[]),...(unleashed.species[name]||[])];
+  return choices.find(variant=>variant.id===saved[name])||choices[0];
+ };
+ const expected=name=>design(name).id;
  const member=(form,shiny=false)=>({getSpeciesForme:()=>form,volatiles:{},shiny});
  const resolve=(form,front,shiny)=>okayuMoemon.sprite(member(form,shiny),front,{},undefined,false);
  const team={name:'Unleashed QA',format:'gen9ou',folder:'',packedTeam:Teams.pack(Teams.import(
@@ -35,7 +41,7 @@
      const sprite=resolve(name,front,shiny);
      assert(sprite?.okayuMoemon===expected(key),'Wrong design for '+[name,front,shiny,enabled]);
      const actual=new Uint8Array(await fetch(sprite.url).then(r=>r.arrayBuffer()));
-     const frame=(original.species[key]||unleashed.species[key])[0].frames[(front?0:2)+Number(shiny)];
+     const frame=design(key).frames[(front?0:2)+Number(shiny)];
      const image=Uint8Array.from(atob(frame),c=>c.charCodeAt(0));
      assert(actual.length===image.length&&actual.every((byte,i)=>byte===image[i]),'Wrong frame for '+name);
      views.push(sprite.url);
